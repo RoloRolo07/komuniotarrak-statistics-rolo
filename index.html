@@ -562,7 +562,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 </head>
 <body>
 <header>
-    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 30/11/2026 15:06</div></div>
+    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 30/11/2026 19:18</div></div>
 <!-- SE ELIMINÓ LA VIEJA BOTONERA (main-nav) -->
 </header>
 
@@ -2340,9 +2340,6 @@ tr:hover td { background: rgba(255,255,255,0.02); }
     // =======================================================
     // TARJETA DEL MÁNAGER: CARA A (TELEMETRÍA) Y CARA B (VITRINA)
     // =======================================================
-    // =======================================================
-    // TARJETA DEL MÁNAGER: CARA A (TELEMETRÍA) Y CARA B (VITRINA)
-    // =======================================================
     function abrirTarjetaManager(uidManager, nombreManager) {
         setTimeout(() => {
             const tarjetaInner = document.querySelector('.manager-card-container.is-flipped');
@@ -2354,6 +2351,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 
             let pos = 0, pts = 0, tend = '', tactica = "3-4-3";
             let jugadosResumenHtml = '';
+            let pendientesTit = 0;
 
             let mgrData = managers.find(m => m.uid === uidManager || m.manager_id === uidManager || m.manager === nombreManager || m.nombre === nombreManager);
 
@@ -2388,22 +2386,25 @@ tr:hover td { background: rgba(255,255,255,0.02); }
                         ];
 
                         if (isJornadaViva) {
-                            // 1. Puntos acumulados en vivo del mánager
+                            // Puntos acumulados en vivo (solo titulares)
                             pts = titulares.reduce((acc, j) => acc + (typeof j.pts === 'number' ? j.pts : 0), 0);
 
-                            // 2. Contador de titulares cuyo partido ya terminó (jugados + sin jugar)
+                            // Contador de titulares cuyo partido ya finalizó (banquillo excluido)
                             let conPuntos = titulares.filter(j => typeof j.pts === 'number').length;
                             let sinJugar = titulares.filter(j => j.pts === '-' && j.estado_partido === 'sin_jugar').length;
                             let disputados = conPuntos + sinJugar;
                             let totalTit = titulares.length || 11;
+                            pendientesTit = Math.max(0, totalTit - disputados);
 
-                            let extraSinJugar = sinJugar > 0
-                                ? ` <span style="color:#f87171;">(${sinJugar} sin jugar)</span>`
-                                : '';
-                            jugadosResumenHtml = `⏱️ Jugados: <b style="color:#10b981;">${disputados}/${totalTit}</b>${extraSinJugar}`;
+                            if (disputados >= totalTit) {
+                                // Completo: ambos números del mismo color
+                                jugadosResumenHtml = `🏃 <b style="color:#10b981;">${disputados} de ${totalTit}</b>`;
+                            } else {
+                                // Pendientes: números en distinto color
+                                jugadosResumenHtml = `🏃 <b style="color:#f59e0b;">${disputados}</b> <span style="color:#9ca3af;">de</span> <b style="color:#f3f4f6;">${totalTit}</b>`;
+                            }
                         }
 
-                        // 3. Pinta la alineación activando el sombreado solo si la jornada está en curso
                         const divVerde = document.getElementById('verde-alineacion');
                         if (divVerde) divVerde.innerHTML = generarHtmlAlineacion({ jugadores: todosLosJugadores }, isJornadaViva);
                     }
@@ -2412,7 +2413,6 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 
             let badgeColor = '#1e293b', badgeBorder = '#475569', badgeText = pos + 'º', badgeTextColor = '#f3f4f6';
             if (isJornadaViva) {
-                // En jornada en curso ocultamos la medalla de puesto, pero CONSERVAMOS los puntos en vivo
                 badgeColor = 'transparent'; badgeBorder = 'transparent'; badgeText = ''; tend = '';
             } else {
                 if (pos === 1) { badgeColor = '#fef08a'; badgeBorder = '#eab308'; badgeText = '🥇'; badgeTextColor = '#000'; }
@@ -2499,7 +2499,13 @@ tr:hover td { background: rgba(255,255,255,0.02); }
                 el.style.borderColor = badgeBorder;
                 el.style.color = badgeTextColor;
             });
-            document.querySelectorAll(`#${targetCardId} .puntos-cabecera`).forEach(el => el.innerText = pts);
+
+            // Puntuación con ⏳ al lado si quedan titulares pendientes en jornada en curso
+            let ptsDisplayHtml = (isJornadaViva && pendientesTit > 0)
+                ? `${pts} <span style="font-size: 1.35rem; vertical-align: middle;">⏳</span>`
+                : `${pts}`;
+            document.querySelectorAll(`#${targetCardId} .puntos-cabecera`).forEach(el => el.innerHTML = ptsDisplayHtml);
+
             document.querySelectorAll(`#${targetCardId} .tendencia-cabecera`).forEach(el => {
                 el.innerText = tend;
                 el.className = 'tendencia-cabecera ' + (tend === '▲' ? 'val-pos' : (tend === '▼' ? 'val-neg' : 'muted'));
@@ -2507,14 +2513,14 @@ tr:hover td { background: rgba(255,255,255,0.02); }
             document.querySelectorAll(`#${targetCardId} .nombre-mgr-cabecera`).forEach(el => el.innerText = nombreManager);
             document.querySelectorAll(`#${targetCardId} .tactica-mgr-cabecera`).forEach(el => el.innerText = tactica);
 
-            // Línea de jugados debajo de la táctica (solo visible cuando isJornadaViva es true)
+            // Contador X de 11 debajo de la táctica (solo visible en jornada en curso)
             const tacEl = document.querySelector('#tarjeta-jornada .tactica-mgr-cabecera');
             if (tacEl && tacEl.parentElement) {
                 let jugInfoEl = document.getElementById('jugados-live-cabecera');
                 if (!jugInfoEl) {
                     jugInfoEl = document.createElement('div');
                     jugInfoEl.id = 'jugados-live-cabecera';
-                    jugInfoEl.style.cssText = 'font-size: 0.8rem; color: #9ca3af; margin-top: 3px; font-weight: 600;';
+                    jugInfoEl.style.cssText = 'font-size: 0.85rem; margin-top: 3px; font-weight: 700;';
                     tacEl.parentElement.after(jugInfoEl);
                 }
                 jugInfoEl.style.display = isJornadaViva && jugadosResumenHtml ? 'block' : 'none';
@@ -2595,26 +2601,13 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 
         managerData.jugadores.forEach(j => {
             let isBanquillo = !j.linedup;
-            let esSinJugar = esJornadaViva && !isBanquillo && j.pts === '-' && j.estado_partido === 'sin_jugar';
-            let esPendiente = esJornadaViva && !isBanquillo && j.pts === '-' && j.estado_partido !== 'sin_jugar';
-
-            let filaStyle = 'display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,0.05);';
-            let nombreColor = isBanquillo ? '#9ca3af' : '#f3f4f6';
-
-            if (esSinJugar) {
-                filaStyle += ' background: rgba(239, 68, 68, 0.14); border-radius: 6px; border-left: 2px solid rgba(239, 68, 68, 0.6); padding-left: 6px; padding-right: 6px; margin-bottom: 2px;';
-                nombreColor = '#fca5a5';
-            } else if (esPendiente) {
-                filaStyle += ' opacity: 0.75;';
-            }
+            let esPendiente = esJornadaViva && j.pts === '-' && j.estado_partido !== 'sin_jugar';
 
             let ptsStr = '';
             if (j.pts === 'LIVE') {
                 ptsStr = '<span style="color:#ef4444; animation: blinker 1.5s linear infinite; font-weight:bold;">LIVE</span>';
-            } else if (esSinJugar) {
-                ptsStr = '<span style="color:#f87171; font-size:0.75rem; font-weight:700; white-space:nowrap;">🚫 Sin jugar</span>';
             } else if (esPendiente) {
-                ptsStr = '<span style="color:#9ca3af; font-size:0.82rem; font-weight:600; white-space:nowrap;">⏳ -</span>';
+                ptsStr = `<span style="font-size:0.9rem; opacity:${isBanquillo ? '0.55' : '1'};" title="Pendiente de jugar">⏳</span>`;
             } else {
                 ptsStr = `<span style="color:${isBanquillo ? '#9ca3af' : '#f3f4f6'}; font-weight:bold;">${j.pts}</span>`;
             }
@@ -2624,11 +2617,11 @@ tr:hover td { background: rgba(255,255,255,0.02); }
                 : `<div style="width:18px; height:18px; border-radius:50%; background:rgba(255,255,255,0.1); margin-right:6px; display:inline-block; border: 1px dashed rgba(255,255,255,0.3);" title="Desconocido"></div>`;
 
             let fila = `
-                <div style="${filaStyle}">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.05);">
                     <div style="display: flex; align-items: center;">
                         ${getPosBadge(j.position, isBanquillo)}
                         ${escudoHtml}
-                        <span style="color: ${nombreColor}; font-size: 0.95rem;">${j.name}</span>
+                        <span style="color: ${isBanquillo ? '#9ca3af' : '#f3f4f6'}; font-size: 0.95rem;">${j.name}</span>
                     </div>
                     ${ptsStr}
                 </div>
@@ -2640,7 +2633,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 
         return titularesHTML + (hayBanquillo ? banquilloHTML : '');
     }
-
+    
     function generarHtmlOnceIdeal(jugadoresOnce) {
         if (!jugadoresOnce || jugadoresOnce.length === 0) return '<div class="muted" style="text-align:center; padding: 20px;">No hay datos suficientes para formar un Once Ideal legal esta jornada.</div>';
 
