@@ -562,7 +562,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 </head>
 <body>
 <header>
-    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 02/12/2026 13:04</div></div>
+    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 02/12/2026 13:18</div></div>
 <!-- SE ELIMINÓ LA VIEJA BOTONERA (main-nav) -->
 </header>
 
@@ -2589,20 +2589,19 @@ tr:hover td { background: rgba(255,255,255,0.02); }
                     }
                 }
             } else if (!isGeneral && jdLocal) {
-                let he = jdLocal.heroes;
-                let cur = jdLocal.curiosidades;
-                let mName = nombreManager.trim();
-                let htmlTrofeosJornada = '';
+                let jNomLimpio = (jdLocal.info?.nombre || '').replace(/^Jornada\s*/i, '').trim();
+                if (selectedJornadaIdx === jornadasData.length - 1) jNomLimpio += ' (Actual)';
+                document.querySelectorAll('#tarjeta-jornada .jornada-mgr-cabecera').forEach(el => el.innerText = jNomLimpio || '-');
 
-                if (he && he.mvp && he.mvp.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--accent);"><div style="color:var(--accent); font-weight:bold; font-size:0.85rem;">🏆 Tormenta Perfecta</div><div class="muted" style="font-size:0.8rem; margin-top:2px;">${he.mvp.name}</div><div class="val-pos" style="font-size:0.95rem;">+${he.mvp.points} pts</div></div>`;
-                if (he && he.peor && he.peor.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--danger);"><div style="color:var(--danger); font-weight:bold; font-size:0.85rem;">📉 La Tarde Negra</div><div class="muted" style="font-size:0.8rem; margin-top:2px;">${he.peor.name}</div><div class="val-neg" style="font-size:0.95rem;">${he.peor.points} pts</div></div>`;
-                if (cur && cur.carrito && cur.carrito.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--gold);"><div style="color:var(--gold); font-weight:bold; font-size:0.85rem;">🦸 El Carrito</div><div class="muted" style="font-size:0.8rem; margin-top:2px;">${cur.carrito.nombre}</div><div class="val-gold" style="font-size:0.95rem;">${cur.carrito.pct.toFixed(1)}% aportación</div></div>`;
-                if (cur && cur.francotirador && cur.francotirador.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--accent);"><div style="color:var(--accent); font-weight:bold; font-size:0.85rem;">🎯 El Francotirador</div><div class="val-pos" style="font-size:0.95rem; margin-top:2px;">${cur.francotirador.pct.toFixed(1)}% acierto</div></div>`;
-                if (cur && cur.mr_gafas && cur.mr_gafas.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--danger);"><div style="color:var(--danger); font-weight:bold; font-size:0.85rem;">🗡️ El Harakiri</div><div class="val-neg" style="font-size:0.95rem; margin-top:2px;">${cur.mr_gafas.puntos} pts sentados</div></div>`;
-                if (cur && cur.agujero && cur.agujero.manager === mName) htmlTrofeosJornada += `<div style="padding:8px; margin-bottom:6px; background:rgba(0,0,0,0.3); border-radius:6px; border-left:3px solid var(--danger);"><div style="color:var(--danger); font-weight:bold; font-size:0.85rem;">🕳️ El Coladero</div><div class="val-neg" style="font-size:0.95rem; margin-top:2px;">${cur.agujero.cantidad} fallos</div></div>`;
-
-                let divCur = document.getElementById('jornada-jugadores-curiosidades');
-                if (divCur) divCur.innerHTML = htmlTrofeosJornada || `<div class="muted" style="text-align:center; padding-top:40px; font-size:0.85rem;">Sin galardones semanales<br>esta jornada.</div>`;
+                const vitrinaJDiv = document.getElementById('vitrina-trofeos-jornada');
+                if (vitrinaJDiv) {
+                    vitrinaJDiv.innerHTML = construirHtmlVitrinaManager(
+                        jdLocal.galardones_jornada,
+                        uidManager,
+                        nombreManager,
+                        'Sin premios semanales<br>en esta jornada.'
+                    );
+                }
             }
 
             const targetCardId = isGeneral ? 'tarjeta-general' : 'tarjeta-jornada';
