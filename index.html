@@ -562,7 +562,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 </head>
 <body>
 <header>
-    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 02/12/2026 07:32</div></div>
+    <div class="header-top"><div class="brand">KOMUNIOTARRAK</div><div class="subtitle">Generado por Rolo | Actualizado: 02/12/2026 13:04</div></div>
 <!-- SE ELIMINÓ LA VIEJA BOTONERA (main-nav) -->
 </header>
 
@@ -999,7 +999,9 @@ tr:hover td { background: rgba(255,255,255,0.02); }
         
         if (modo === 'jornadas') {
             selectorJornadas.style.display = 'block';
+            selectedJornadaIdx = Math.max(0, jornadasData.length - 1);
             if (selectorJornadas.options.length === 0) initSelectorJornadas();
+            else selectorJornadas.value = selectedJornadaIdx;
         } else {
             selectorJornadas.style.display = 'none';
         }
@@ -1614,7 +1616,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
                             <div class="kpi-row"><span class="kpi-label">💰 Saldo:</span><span class="${saldo >= 0 ? 'val-pos' : 'val-neg'}">${saldo > 0 ? '+' : ''}${fmtE(saldo)}</span></div>
                             <div class="kpi-row"><span class="kpi-label">🔨 Puja Máxima:</span><span class="val-gold">${fmtE(pujaMax)}</span></div>
                             <div class="kpi-row"><span class="kpi-label">🏦 Patrimonio Total:</span><span class="val-blue">${fmtE(patrimonio)}</span></div>
-                            <div class="kpi-row"><span class="kpi-label">👥 Jugadores:</span><span class="${numJugs > 17 ? 'val-neg' : 'val-white'}">${numJugs} / 17</span></div>
+                            <div class="kpi-row"><span class="kpi-label">👥 Jugadores:</span><span class="${numJugs > 17 ? 'val-neg' : 'val-white'}">${numJugs}</span></div>
                             ${alertasHtml}
                         </div>`;
                     }).join('');
