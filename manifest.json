@@ -1,7 +1,7 @@
 {
   "id": "/komuniotarrak-statistics-rolo/",
   "name": "Komuniotarrak Analítica",
-  "short_name": "Comunio",
+  "short_name": "Komuniotarrak",
   "start_url": "/komuniotarrak-statistics-rolo/index.html",
   "scope": "/komuniotarrak-statistics-rolo/",
   "display": "standalone",
